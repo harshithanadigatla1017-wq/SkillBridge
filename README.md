@@ -262,19 +262,7 @@ Never commit actual `.env` files, database passwords, or secret keys to GitHub.
 
 ---
 
-## Future Improvements
 
-- Smart teammate matching based on technical skills.
-- Project recommendation system.
-- Kanban task management board.
-- Project analytics dashboard.
-- Project milestones and calendar.
-- Real-time messaging using WebSockets.
-- Email notifications.
-- Automated backend and frontend testing.
-- Production deployment.
-
----
 
 ## Author
 
