@@ -3164,3 +3164,103 @@ body > #root .app > .navbar,
 @media (max-width: 850px) {
   .app .hero-section { background: var(--sb-ivory); }
 }
+
+/* =========================================================
+   POLISH LAYER — toasts, focus states, motion, small screens
+========================================================= */
+
+/* Toast notifications (replace browser alert popups) */
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--sb-white, #fbfcf6);
+  color: var(--sb-ink, #273329);
+  border: 1px solid var(--sb-border, #d8dec9);
+  border-left-width: 4px;
+  box-shadow: 0 14px 34px rgba(38, 59, 45, 0.18);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: toast-in 0.22s ease-out;
+}
+.toast svg { flex-shrink: 0; margin-top: 1px; }
+.toast-text { flex: 1; }
+.toast-success { border-left-color: #526f52; }
+.toast-success svg { color: #526f52; }
+.toast-error { border-left-color: #a85b48; }
+.toast-error svg { color: #a85b48; }
+.toast-info { border-left-color: #789575; }
+.toast-info svg { color: #789575; }
+.toast .toast-close {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  border-radius: 6px;
+  color: var(--sb-muted, #687568);
+  line-height: 0;
+}
+.toast .toast-close:hover { background: var(--sb-sage-soft, #e9eedf); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Keyboard focus is visible everywhere */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(120, 149, 117, 0.55);
+  outline-offset: 2px;
+}
+
+/* Smoother interactions */
+button,
+.project-card,
+.teammate-card,
+.dashboard-card,
+.stat-card,
+.sidebar-item {
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Small screens: long words/links never break the layout */
+.project-description,
+.teammate-detail,
+.application-card p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 500px) {
+  .toast-stack { top: 12px; right: 12px; left: 12px; width: auto; }
+}

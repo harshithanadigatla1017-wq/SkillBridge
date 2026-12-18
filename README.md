@@ -178,13 +178,19 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the backend directory and configure your local database and JWT settings.
+Copy `backend/.env.example` to `backend/.env` and fill in your local database and JWT settings.
 
 Example:
 
 ```env
-DATABASE_URL=postgresql+psycopg://username:password@localhost:5432/skillbridge_db
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=skillbridge_db
 JWT_SECRET_KEY=your_secret_key
+# Optional: deployed frontend URL(s), comma-separated
+CORS_ORIGINS=
 ```
 
 Create the PostgreSQL database named `skillbridge_db` before starting the backend.
@@ -220,6 +226,9 @@ Install dependencies:
 ```bash
 npm install
 ```
+
+By default the app talks to `http://127.0.0.1:8000`. To point it at a deployed
+backend, copy `frontend/.env.example` to `frontend/.env` and change `VITE_API_URL`.
 
 Start the development server:
 

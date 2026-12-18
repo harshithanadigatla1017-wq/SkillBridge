@@ -1,3 +1,4 @@
+import os
 from datetime import date, datetime
 from typing import Dict, List
 
@@ -41,11 +42,20 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 
+# Local dev origins plus any deployed frontend URLs (comma-separated in .env,
+# e.g. CORS_ORIGINS=https://skillbridge.vercel.app)
+_extra_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://localhost:5174"
+        "http://localhost:5174",
+        *_extra_origins,
     ],
     allow_credentials=True,
     allow_methods=["*"],

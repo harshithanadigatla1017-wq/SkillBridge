@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { API_URL } from './config'
+import { notify } from './notify'
 import './App.css'
 
 type AuthMode = 'login' | 'signup'
@@ -251,7 +253,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
 
     try {
       const token = sessionStorage.getItem('skillbridge_token')
-      const response = await fetch('http://127.0.0.1:8000/projects', {
+      const response = await fetch(`${API_URL}/projects`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -292,7 +294,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     try {
       const token = sessionStorage.getItem('skillbridge_token')
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}`,
+        `${API_URL}/projects/${projectId}`,
         {
           method: 'PUT',
           headers: {
@@ -315,9 +317,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
         previous?.id === projectId ? data : previous
       )
       setEditingProject(null)
-      alert('Project updated successfully! 🎉')
+      notify('Project updated successfully! 🎉')
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -331,7 +333,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     try {
       const token = sessionStorage.getItem('skillbridge_token')
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}`,
+        `${API_URL}/projects/${projectId}`,
         {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` },
@@ -363,9 +365,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
         setSelectedProjectId(null)
         setApplications([])
       }
-      alert('Project deleted successfully!')
+      notify('Project deleted successfully!')
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
   const handleUpdateProjectStatus = async (
@@ -377,7 +379,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       if (!token) throw new Error('Please log in first.')
   
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}/status`,
+        `${API_URL}/projects/${projectId}/status`,
         {
           method: 'PUT',
           headers: {
@@ -410,9 +412,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
         )
       )
   
-      alert(`Project ${newStatus === "Open" ? "reopened" : "closed"} successfully!`)
+      notify(`Project ${newStatus === "Open" ? "reopened" : "closed"} successfully!`)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
   const handleApplyToProject = async (projectId: number) => {
@@ -421,7 +423,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     )
     if (applicationMessage === null) return
     if (!applicationMessage.trim()) {
-      alert('Please enter an application message.')
+      notify('Please enter an application message.')
       return
     }
 
@@ -430,7 +432,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       if (!token) throw new Error('Please log in first.')
 
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}/apply`,
+        `${API_URL}/projects/${projectId}/apply`,
         {
           method: 'POST',
           headers: {
@@ -444,9 +446,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       if (!response.ok) throw new Error(data.detail || 'Could not submit application')
 
       await handleViewMyApplications()
-      alert('Application submitted successfully! 🎉')
+      notify('Application submitted successfully! 🎉')
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -458,14 +460,14 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     try {
       const token = sessionStorage.getItem('skillbridge_token')
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}/applications`,
+        `${API_URL}/projects/${projectId}/applications`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Could not load applications')
       setApplications(data)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     } finally {
       setIsLoadingApplications(false)
     }
@@ -477,7 +479,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}/applications`,
+        `${API_URL}/projects/${projectId}/applications`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
       const data = await response.json()
@@ -500,14 +502,14 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     setIsLoadingMyApplications(true)
     try {
       const token = sessionStorage.getItem('skillbridge_token')
-      const response = await fetch('http://127.0.0.1:8000/applications/mine', {
+      const response = await fetch(`${API_URL}/applications/mine`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Could not load your applications')
       setMyApplications(data)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     } finally {
       setIsLoadingMyApplications(false)
     }
@@ -520,7 +522,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     try {
       const token = sessionStorage.getItem('skillbridge_token')
       const response = await fetch(
-        `http://127.0.0.1:8000/applications/${applicationId}/status?status=${status}`,
+        `${API_URL}/applications/${applicationId}/status?status=${status}`,
         {
           method: 'PUT',
           headers: { Authorization: `Bearer ${token}` },
@@ -534,9 +536,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
           application.id === applicationId ? { ...application, status } : application
         )
       )
-      alert(`Application ${status.toLowerCase()} successfully!`)
+      notify(`Application ${status.toLowerCase()} successfully!`)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -546,10 +548,10 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
 
     try {
       const [notificationsResponse, countResponse] = await Promise.all([
-        fetch('http://127.0.0.1:8000/notifications', {
+        fetch(`${API_URL}/notifications`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('http://127.0.0.1:8000/notifications/unread-count', {
+        fetch(`${API_URL}/notifications/unread-count`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ])
@@ -574,7 +576,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/notifications/${notificationId}/read`,
+        `${API_URL}/notifications/${notificationId}/read`,
         {
           method: 'PUT',
           headers: { Authorization: `Bearer ${token}` },
@@ -592,7 +594,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       )
       await fetchNotifications()
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -601,7 +603,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     if (!token) return
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/notifications/read-all', {
+      const response = await fetch(`${API_URL}/notifications/read-all`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -613,7 +615,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       )
       setUnreadCount(0)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -638,7 +640,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     const formData = new FormData(event.currentTarget)
     const token = sessionStorage.getItem('skillbridge_token')
     if (!token) {
-      alert('Please log in again.')
+      notify('Please log in again.')
       return
     }
 
@@ -651,7 +653,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/profile/me', {
+      const response = await fetch(`${API_URL}/profile/me`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -662,9 +664,9 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       if (!response.ok) throw new Error('Failed to update profile')
       const updatedStudent = await response.json()
       setCurrentStudent(updatedStudent)
-      alert('Profile updated successfully!')
+      notify('Profile updated successfully!')
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Could not update profile. Please try again.')
+      notify(error instanceof Error ? error.message : 'Could not update profile. Please try again.')
     }
   }
 
@@ -674,7 +676,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       setIsLoadingProjects(true)
       setProjectError('')
       try {
-        const response = await fetch('http://127.0.0.1:8000/projects')
+        const response = await fetch(`${API_URL}/projects`)
         if (!response.ok) throw new Error('Failed to fetch projects')
         const data: Project[] = await response.json()
         setProjects(data)
@@ -694,7 +696,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
       setTeammateError('')
       try {
         const token = sessionStorage.getItem('skillbridge_token')
-        const response = await fetch('http://127.0.0.1:8000/students', {
+        const response = await fetch(`${API_URL}/students`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error('Failed to fetch students')
@@ -714,14 +716,14 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     if (!token) return
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/messages/${studentId}`, {
+      const response = await fetch(`${API_URL}/messages/${studentId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Could not load conversation')
       setChatMessages(data)
 
-      const readResponse = await fetch(`http://127.0.0.1:8000/messages/${studentId}/read`, {
+      const readResponse = await fetch(`${API_URL}/messages/${studentId}/read`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -750,7 +752,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     const token = sessionStorage.getItem('skillbridge_token')
     if (!token) return
     try {
-      const response = await fetch('http://127.0.0.1:8000/messages/unread-count', {
+      const response = await fetch(`${API_URL}/messages/unread-count`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) return
@@ -769,7 +771,7 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     try {
       const results = await Promise.all(
         myConnections.map(async (student) => {
-          const response = await fetch(`http://127.0.0.1:8000/messages/${student.id}`, {
+          const response = await fetch(`${API_URL}/messages/${student.id}`, {
             headers: { Authorization: `Bearer ${token}` },
           })
           if (!response.ok) return null
@@ -813,7 +815,7 @@ const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/messages/${activeChatStudent.id}`,
+      `${API_URL}/messages/${activeChatStudent.id}`,
       {
         method: 'POST',
         headers: {
@@ -858,13 +860,13 @@ const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
 
     try {
       const [receivedRes, sentRes, connectionsRes] = await Promise.all([
-        fetch('http://127.0.0.1:8000/connections/requests/received', {
+        fetch(`${API_URL}/connections/requests/received`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('http://127.0.0.1:8000/connections/requests/sent', {
+        fetch(`${API_URL}/connections/requests/sent`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('http://127.0.0.1:8000/connections', {
+        fetch(`${API_URL}/connections`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ])
@@ -893,7 +895,7 @@ const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
   
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/tasks/assigned',
+        `${API_URL}/tasks/assigned`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -930,7 +932,7 @@ const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
   
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${projectId}/tasks`,
+        `${API_URL}/projects/${projectId}/tasks`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -970,7 +972,7 @@ const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
   
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/projects/${selectedTaskProject}/tasks`,
+        `${API_URL}/projects/${selectedTaskProject}/tasks`,
         {
           method: 'POST',
           headers: {
@@ -1023,7 +1025,7 @@ const handleUpdateTaskStatus = async (
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/tasks/${taskId}/status`,
+      `${API_URL}/tasks/${taskId}/status`,
       {
         method: 'PUT',
         headers: {
@@ -1066,7 +1068,7 @@ const handleUpdateTaskAssignment = async (
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/tasks/${taskId}/assignment`,
+      `${API_URL}/tasks/${taskId}/assignment`,
       {
         method: 'PUT',
         headers: {
@@ -1108,7 +1110,7 @@ const handleUpdateTaskAssignment = async (
     setTaskCommentErrors((previous) => ({ ...previous, [taskId]: '' }))
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tasks/${taskId}/comments`, {
+      const response = await fetch(`${API_URL}/tasks/${taskId}/comments`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await response.json()
@@ -1143,7 +1145,7 @@ const handleUpdateTaskAssignment = async (
     setTaskCommentErrors((previous) => ({ ...previous, [taskId]: '' }))
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tasks/${taskId}/comments`, {
+      const response = await fetch(`${API_URL}/tasks/${taskId}/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1245,13 +1247,13 @@ const handleUpdateTaskAssignment = async (
   const handleConnect = async (receiverId: number) => {
     const token = sessionStorage.getItem('skillbridge_token')
     if (!token) {
-      alert('Please log in again.')
+      notify('Please log in again.')
       return
     }
 
     try {
       setConnectionLoading(true)
-      const response = await fetch('http://127.0.0.1:8000/connections/request', {
+      const response = await fetch(`${API_URL}/connections/request`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1262,10 +1264,10 @@ const handleUpdateTaskAssignment = async (
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Unable to send connection request')
 
-      alert('Connection request sent successfully!')
+      notify('Connection request sent successfully!')
       await fetchConnections()
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     } finally {
       setConnectionLoading(false)
     }
@@ -1278,13 +1280,13 @@ const handleUpdateTaskAssignment = async (
   ) => {
     const token = sessionStorage.getItem('skillbridge_token')
     if (!token) {
-      alert('Please log in again.')
+      notify('Please log in again.')
       return
     }
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/connections/requests/${requestId}/status?status=${status}`,
+        `${API_URL}/connections/requests/${requestId}/status?status=${status}`,
         {
           method: 'PUT',
           headers: { Authorization: `Bearer ${token}` },
@@ -1293,10 +1295,10 @@ const handleUpdateTaskAssignment = async (
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Unable to update request')
 
-      alert(data.message || `Request ${status.toLowerCase()} successfully`)
+      notify(data.message || `Request ${status.toLowerCase()} successfully`)
       await fetchConnections()
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong')
+      notify(error instanceof Error ? error.message : 'Something went wrong')
     }
   }
 
@@ -1339,7 +1341,7 @@ const handleUpdateTaskAssignment = async (
       setMyProjectsError('')
       try {
         const token = sessionStorage.getItem('skillbridge_token')
-        const response = await fetch('http://127.0.0.1:8000/projects/mine', {
+        const response = await fetch(`${API_URL}/projects/mine`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error('Failed to fetch your projects')
@@ -1359,7 +1361,7 @@ const handleUpdateTaskAssignment = async (
     const fetchApplications = async () => {
       try {
         const token = sessionStorage.getItem('skillbridge_token')
-        const response = await fetch('http://127.0.0.1:8000/applications/mine', {
+        const response = await fetch(`${API_URL}/applications/mine`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         const data = await response.json()
@@ -1401,7 +1403,7 @@ const handleUpdateTaskAssignment = async (
       if (!shouldReconnect) return
   
       socket = new WebSocket(
-        `ws://127.0.0.1:8000/ws/messages/${activeChatStudent.id}?token=${encodeURIComponent(token)}`
+        `${API_URL.replace(/^http/, 'ws')}/ws/messages/${activeChatStudent.id}?token=${encodeURIComponent(token)}`
       )
   
       socket.onopen = () => {
@@ -1425,7 +1427,7 @@ const handleUpdateTaskAssignment = async (
   
             if (data.type === 'new_message') {
               await fetch(
-                `http://127.0.0.1:8000/messages/${activeChatStudent.id}/read`,
+                `${API_URL}/messages/${activeChatStudent.id}/read`,
                 {
                   method: 'PUT',
                   headers: {
@@ -1502,7 +1504,7 @@ const handleUpdateTaskAssignment = async (
         password: formData.get('password'),
       }
       try {
-        const response = await fetch('http://127.0.0.1:8000/login', {
+        const response = await fetch(`${API_URL}/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(loginData),
@@ -1529,7 +1531,7 @@ const handleUpdateTaskAssignment = async (
 
     try {
       setIsSubmitting(true)
-      const response = await fetch('http://127.0.0.1:8000/register', {
+      const response = await fetch(`${API_URL}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(studentData),
