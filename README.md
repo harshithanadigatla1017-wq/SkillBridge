@@ -1,5 +1,5 @@
 # SkillBridge – Student Collaboration Platform
-
+Live demo: https://skillbridge-app-eight.vercel.app/
 **Connect. Collaborate. Build Together.**
 
 SkillBridge is a full-stack web application designed to help college students discover projects, find teammates, collaborate with other students, communicate privately, and manage project tasks in one place.
