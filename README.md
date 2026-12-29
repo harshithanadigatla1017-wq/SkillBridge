@@ -14,7 +14,7 @@ Screenshots use sample data.
 
 | | |
 |---|---|
-| ![Landing page](docs/landing(1).png) | ![Log in](docs/login.png) |
+| ![Landing page](docs/landing.png) | ![Log in](docs/login.png) |
 | **Landing page** with an interactive skill-matching demo | **Log in** and sign up |
 | ![Home dashboard](docs/home.png) | ![Projects](docs/projects.png) |
 | **Home** with profile dial and best-fit projects | **Projects** with AI skill match on every card |
