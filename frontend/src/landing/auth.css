@@ -1,0 +1,262 @@
+/* =========================================================
+   Login / signup screen (.au)
+========================================================= */
+
+.au {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: var(--paper);
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.au *,
+.au *::before,
+.au *::after {
+  box-sizing: border-box;
+}
+:where(.au) h1,
+:where(.au) p {
+  margin: 0;
+}
+
+/* Left panel */
+.au-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 48px;
+  background: var(--ink);
+  color: #eaf3e6;
+  overflow: hidden;
+}
+.au-side::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(165, 194, 160, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 194, 160, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+.au-side > * {
+  position: relative;
+}
+.au-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-stretch: 85%;
+  letter-spacing: -0.02em;
+}
+.au-logo svg {
+  color: var(--amber);
+}
+.au-pitch-title {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 76%;
+  font-size: clamp(2.3rem, 4vw, 3.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.au-art {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 40px;
+  color: var(--sage);
+}
+.au-art .au-art-end {
+  fill: var(--amber);
+}
+
+/* Right panel */
+.au-main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 40px 32px;
+  overflow-y: auto;
+}
+.au-form-wrap {
+  width: min(420px, 100%);
+}
+.au-form-wrap h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.au-sub {
+  margin: 10px 0 28px;
+  color: var(--muted);
+  font-size: 1.02rem;
+}
+.au-field {
+  margin-bottom: 18px;
+}
+.au-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.au .au-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid #b9c9b6;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+.au .au-field input:focus {
+  outline: none;
+  border-color: var(--moss);
+  box-shadow: 0 0 0 3px rgba(46, 107, 74, 0.22);
+}
+.au-password {
+  position: relative;
+}
+.au .au-password input {
+  padding-right: 48px;
+}
+.au .au-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.au .au-eye:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.au-hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.au-message {
+  margin: 4px 0 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border-left: 4px solid;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.au-message.is-error {
+  background: #f8e6df;
+  border-color: var(--danger);
+  color: #6f2b1b;
+}
+.au-message.is-success {
+  background: #e0ecdd;
+  border-color: var(--moss);
+  color: #1c4630;
+}
+.au .au-submit {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.au .au-submit:hover:not(:disabled) {
+  background: var(--moss);
+}
+.au .au-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.au-switch {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.au .au-switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--moss-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.au .au-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.au .au-close:hover {
+  background: var(--paper-2);
+}
+.au button:focus-visible,
+.au input:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.au .au-field input:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 860px) {
+  .au {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .au-side {
+    padding: 20px 24px;
+  }
+  .au-pitch {
+    display: none;
+  }
+  .au-main {
+    align-items: start;
+    padding-top: 32px;
+  }
+  .au-form-wrap h1 {
+    font-size: 2.1rem;
+  }
+}

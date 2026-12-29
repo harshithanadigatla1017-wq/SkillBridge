@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from database import SessionLocal, create_tables
+import matching
 from models import (
     Student,
     Project,
@@ -38,6 +39,7 @@ from security import (
 
 app = FastAPI(title="SkillBridge API")
 create_tables()
+matching.warmup_async()
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -352,6 +354,24 @@ class StudentResponse(BaseModel):
     portfolio_url: str | None = None
 
 
+class SkillMatchResponse(BaseModel):
+    score: int
+    matched: list[str]
+    related: list[str]
+    missing: list[str]
+    engine: str
+
+
+class RecommendedProjectResponse(BaseModel):
+    project: ProjectResponse
+    match: SkillMatchResponse
+
+
+class SuggestedTeammateResponse(BaseModel):
+    student: StudentDirectoryResponse
+    match: SkillMatchResponse
+
+
 # =========================================================
 # HELPER FUNCTIONS
 # =========================================================
@@ -447,13 +467,15 @@ def login_student(student: StudentLogin, db: Session = Depends(get_db)):
         "message": "Login successful",
         "access_token": access_token,
         "token_type": "bearer",
-        "student": {
-            "id": existing_student.id,
-            "full_name": existing_student.full_name,
-            "college": existing_student.college,
-            "email": existing_student.email,
-        },
+        # Full profile, so skills, department and so on are available right after login.
+        "student": StudentResponse.model_validate(existing_student).model_dump(mode="json"),
     }
+
+
+@app.get("/me", response_model=StudentResponse)
+def read_current_student(current_student: Student = Depends(get_current_student)):
+    """Return the logged-in student's profile. The frontend calls this on page load."""
+    return current_student
 
 
 # =========================================================
@@ -495,6 +517,57 @@ def get_my_projects(
     ).order_by(Project.created_at.desc()).all()
 
     return [format_project(project, db) for project in projects]
+
+
+@app.get("/projects/recommended", response_model=list[RecommendedProjectResponse])
+def get_recommended_projects(
+    db: Session = Depends(get_db),
+    current_student: Student = Depends(get_current_student),
+):
+    """Open projects from other students, ranked by AI skill match."""
+    projects = (
+        db.query(Project)
+        .filter(Project.status == "Open", Project.owner_id != current_student.id)
+        .order_by(Project.created_at.desc())
+        .all()
+    )
+    results = [
+        {
+            "project": format_project(project, db),
+            "match": matching.match_skills(project.required_skills, current_student.skills).as_dict(),
+        }
+        for project in projects
+    ]
+    results.sort(key=lambda item: item["match"]["score"], reverse=True)
+    return results
+
+
+@app.get(
+    "/projects/{project_id}/suggested-teammates",
+    response_model=list[SuggestedTeammateResponse],
+)
+def get_suggested_teammates(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_student: Student = Depends(get_current_student),
+):
+    """Students whose skills best cover a project. Only the owner can ask."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    if project.owner_id != current_student.id:
+        raise HTTPException(status_code=403, detail="Only the project owner can see suggestions")
+
+    students = db.query(Student).filter(Student.id != current_student.id).all()
+    results = [
+        {
+            "student": student,
+            "match": matching.match_skills(project.required_skills, student.skills).as_dict(),
+        }
+        for student in students
+    ]
+    results.sort(key=lambda item: item["match"]["score"], reverse=True)
+    return results[:10]
 
 
 @app.put("/projects/{project_id}", response_model=ProjectResponse)

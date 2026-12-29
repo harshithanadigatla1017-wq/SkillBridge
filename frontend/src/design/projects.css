@@ -1,0 +1,561 @@
+/* =========================================================
+   Projects tab: raised cards, engraved search and counter,
+   tactile keys. Scoped under .dashboard-layout .projects-page
+   so it wins over the older rules in App.css.
+========================================================= */
+
+.dashboard-layout .projects-page {
+    max-width: 1200px;
+  }
+  
+  /* ---------- Heading row ---------- */
+  .dashboard-layout .projects-page .projects-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 400px) auto;
+    gap: 20px 32px;
+    align-items: end;
+    margin: 8px 0 28px;
+    padding: 0 0 26px;
+    border-bottom: 1px solid var(--cr-edge);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .dashboard-layout .projects-page .projects-heading h1 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 78%;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(84, 64, 28, 0.18);
+  }
+  .dashboard-layout .projects-page .projects-heading p {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 1.02rem;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .project-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e6dcc4, #efe6d2);
+    box-shadow: var(--well);
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .project-search:focus-within {
+    box-shadow: var(--well), 0 0 0 3px rgba(46, 107, 74, 0.4);
+  }
+  .dashboard-layout .projects-page .project-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15.5px;
+  }
+  .dashboard-layout .projects-page .project-search input::placeholder {
+    color: #6f6a52;
+  }
+  .dashboard-layout .projects-page .project-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 220px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e5dac1, #efe7d3);
+    box-shadow: var(--well);
+  }
+  .dashboard-layout .projects-page .project-count strong {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .dashboard-layout .projects-page .project-count span {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--cr-muted);
+  }
+  
+  /* ---------- Keys (buttons) ---------- */
+  .dashboard-layout .projects-page .create-project-btn,
+  .dashboard-layout .projects-page .closed-project-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0 0 14px;
+    padding: 0 18px;
+    border: 1px solid var(--cr-edge);
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-lo));
+    box-shadow: inset 0 1px 0 #fff, 0 3px 0 var(--cr-edge), 0 8px 12px -4px var(--cr-shadow);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+  }
+  .dashboard-layout .projects-page .create-project-btn:hover {
+    background: linear-gradient(180deg, #fffdf6, #e9dfc7);
+  }
+  .dashboard-layout .projects-page .create-project-btn:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 5px rgba(84, 64, 28, 0.35), 0 0 0 var(--cr-edge);
+  }
+  .dashboard-layout .projects-page .closed-project-btn {
+    background: linear-gradient(180deg, #e6dcc4, #efe6d2);
+    border-color: #d3c6a6;
+    box-shadow: var(--well);
+    color: var(--cr-muted);
+    cursor: not-allowed;
+  }
+  .dashboard-layout .projects-page .create-project-button,
+  .dashboard-layout .projects-page .submit-project-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    margin: 0 0 24px;
+    padding: 0 24px;
+    border: 1px solid #123626;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #3f8460, #235c3d);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #123626, 0 8px 12px -4px rgba(18, 54, 38, 0.6);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+  .dashboard-layout .projects-page .create-project-button:hover,
+  .dashboard-layout .projects-page .submit-project-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #48906a, #286544);
+  }
+  .dashboard-layout .projects-page .create-project-button:active,
+  .dashboard-layout .projects-page .submit-project-button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 #123626;
+  }
+  .dashboard-layout .projects-page .submit-project-button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+  
+  /* ---------- Create form ---------- */
+  .dashboard-layout .projects-page .create-project-form {
+    max-width: 760px;
+    margin: 0 0 28px;
+    padding: 26px 28px 8px;
+    border: 1px solid #d9cdb0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-mid));
+    box-shadow: var(--raise);
+  }
+  .dashboard-layout .projects-page .create-form-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .dashboard-layout .projects-page .create-form-heading h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 1.6rem;
+    color: var(--ink);
+  }
+  .dashboard-layout .projects-page .close-form-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--cr-edge);
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-lo));
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--cr-edge);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .dashboard-layout .projects-page .create-project-form label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .dashboard-layout .projects-page .create-project-form input,
+  .dashboard-layout .projects-page .create-project-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--cr-edge);
+    border-radius: 12px;
+    background: #fffdf7;
+    box-shadow: inset 0 2px 4px rgba(84, 64, 28, 0.15);
+    color: var(--ink);
+    -webkit-text-fill-color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+  }
+  .dashboard-layout .projects-page .create-project-form input::placeholder,
+  .dashboard-layout .projects-page .create-project-form textarea::placeholder {
+    color: #7a755c;
+    -webkit-text-fill-color: #7a755c;
+  }
+  .dashboard-layout .projects-page .create-project-form input:focus,
+  .dashboard-layout .projects-page .create-project-form textarea:focus {
+    outline: none;
+    border-color: var(--moss);
+    box-shadow: inset 0 2px 4px rgba(84, 64, 28, 0.15), 0 0 0 3px rgba(46, 107, 74, 0.28);
+  }
+  .dashboard-layout .projects-page .create-project-form .submit-project-button {
+    margin: 22px 0 22px;
+  }
+  
+  /* ---------- Cards ---------- */
+  .dashboard-layout .projects-page .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+  }
+  .dashboard-layout .projects-page .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 22px 8px;
+    border: 1px solid #d9cdb0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-mid));
+    box-shadow: var(--raise);
+    transform: none;
+  }
+  .dashboard-layout .projects-page .project-card:hover {
+    transform: none;
+    box-shadow: var(--raise);
+  }
+  .dashboard-layout .projects-page .project-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .dashboard-layout .projects-page .project-id {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .project-status,
+  .dashboard-layout .projects-page .project-status.open,
+  .dashboard-layout .projects-page .project-status.closed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px 5px 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e6dcc4, #efe6d2);
+    box-shadow: var(--well);
+    font-size: 13.5px;
+    font-weight: 750;
+    color: var(--ink);
+  }
+  .dashboard-layout .projects-page .project-status::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a9a58f, #5b5a46);
+  }
+  .dashboard-layout .projects-page .project-status.open::before {
+    background: radial-gradient(circle at 35% 30%, #c8f5d4, #36b56f 55%, #17794a);
+    box-shadow: 0 0 8px 2px rgba(54, 181, 111, 0.55);
+  }
+  .dashboard-layout .projects-page .project-status.closed::before {
+    background: radial-gradient(circle at 35% 30%, #f5c4b8, #c8553a 55%, #7d2a16);
+  }
+  .dashboard-layout .projects-page .project-card h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    overflow-wrap: anywhere;
+  }
+  .dashboard-layout .projects-page .project-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 4.65em;
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--cr-muted);
+    overflow-wrap: anywhere;
+  }
+  .dashboard-layout .projects-page .project-skills {
+    margin: 0 0 18px;
+  }
+  .dashboard-layout .projects-page .project-skills strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .dashboard-layout .projects-page .skill-tags span {
+    padding: 3px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #e8dec6;
+    box-shadow: inset 0 2px 3px rgba(84, 64, 28, 0.3), 0 1px 0 rgba(255, 255, 255, 0.85);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .project-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 14px 0 0;
+    border-top: 1px solid #ddd1b4;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .project-card-footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .dashboard-layout .projects-page .task-workspace-section {
+    margin-top: 0;
+  }
+  .dashboard-layout .projects-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    margin: 0 0 14px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 3px rgba(84, 64, 28, 0.3);
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .dashboard-layout .projects-page .status-badge.pending {
+    background: linear-gradient(180deg, #fbe7a4, #f0d06a);
+    color: #4f3d00;
+  }
+  .dashboard-layout .projects-page .status-badge.accepted {
+    background: linear-gradient(180deg, #cdebcb, #98cf95);
+    color: #11361f;
+  }
+  .dashboard-layout .projects-page .status-badge.rejected {
+    background: linear-gradient(180deg, #f5d4c8, #e5a893);
+    color: #5d210f;
+  }
+  
+  /* ---------- Messages and empty states ---------- */
+  .dashboard-layout .projects-page .projects-status {
+    margin: 0 0 20px;
+    font-weight: 600;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .projects-empty,
+  .dashboard-layout .projects-page .dashboard-placeholder {
+    max-width: 560px;
+    margin: 8px 0 28px;
+    padding: 28px;
+    border: 1px solid #d9cdb0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-mid));
+    box-shadow: var(--raise);
+    text-align: left;
+  }
+  .dashboard-layout .projects-page .projects-empty h2,
+  .dashboard-layout .projects-page .dashboard-placeholder h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 1.5rem;
+    color: var(--ink);
+  }
+  .dashboard-layout .projects-page .projects-empty p,
+  .dashboard-layout .projects-page .dashboard-placeholder p {
+    margin: 0 0 16px;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .projects-empty .create-project-btn {
+    width: auto;
+    margin: 0 0 6px;
+  }
+  .dashboard-layout .projects-page .project-error,
+  .dashboard-layout .projects-page .project-success-message {
+    max-width: 760px;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border-left: 4px solid var(--danger);
+    background: #f8e6df;
+    color: #6f2b1b;
+    font-weight: 600;
+  }
+  .dashboard-layout .projects-page .project-success-message {
+    border-left-color: var(--moss);
+    background: #e0ecdd;
+    color: #1c4630;
+  }
+  
+  /* ---------- Details modal ---------- */
+  .dashboard-layout .projects-page .project-details-modal {
+    border: 1px solid #d9cdb0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--cr-hi), var(--cr-mid));
+    box-shadow: 0 30px 60px -20px rgba(40, 30, 10, 0.55), inset 0 1px 0 #fff;
+    color: var(--ink);
+  }
+  
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    .dashboard-layout .projects-page .projects-heading {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .dashboard-layout .projects-page .projects-heading > div:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 640px) {
+    .dashboard-layout .projects-page .projects-heading {
+      grid-template-columns: 1fr;
+    }
+    .dashboard-layout .projects-page .project-count {
+      max-width: none;
+    }
+    .dashboard-layout .projects-page .projects-grid {
+      grid-template-columns: 1fr;
+    }
+    .dashboard-layout .projects-page .create-project-form {
+      padding: 22px 18px 4px;
+    }
+  }
+  
+  /* ---------- AI skill match ---------- */
+  .dashboard-layout .projects-page .match-meter {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e6dcc4, #efe6d2);
+    box-shadow: var(--well);
+  }
+  .dashboard-layout .projects-page .match-meter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .match-meter-head strong {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .dashboard-layout .projects-page .match-meter-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #d9cdb0;
+    box-shadow: inset 0 2px 3px rgba(84, 64, 28, 0.35);
+    overflow: hidden;
+  }
+  .dashboard-layout .projects-page .match-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5fc58a, #2e8a58);
+    box-shadow: 0 0 8px rgba(54, 181, 111, 0.6);
+  }
+  .dashboard-layout .projects-page .match-meter-note {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .suggest-panel {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e6dcc4, #efe6d2);
+    box-shadow: var(--well);
+  }
+  .dashboard-layout .projects-page .suggest-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dashboard-layout .projects-page .suggest-panel li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid #d9cdb0;
+  }
+  .dashboard-layout .projects-page .suggest-panel li:first-child {
+    border-top: 0;
+  }
+  .dashboard-layout .projects-page .suggest-panel li div {
+    display: grid;
+    min-width: 0;
+  }
+  .dashboard-layout .projects-page .suggest-panel li strong {
+    color: var(--ink);
+  }
+  .dashboard-layout .projects-page .suggest-panel li span {
+    font-size: 13.5px;
+    color: var(--cr-muted);
+  }
+  .dashboard-layout .projects-page .suggest-panel li b {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-size: 1.4rem;
+    color: #1f5a3d;
+  }

@@ -1,0 +1,113 @@
+/* =========================================================
+   SkillBridge design tokens
+   Forest ink + cool paper + survey-marker amber.
+   Loaded after App.css so it also re-colours the older tabs.
+========================================================= */
+
+:root {
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ink: #0c1f16;
+  --forest: #14382a;
+  --moss: #2e6b4a;
+  --moss-dark: #23523a;
+  --sage: #a5c2a0;
+  --paper: #f2f6ef;
+  --paper-2: #e7efe3;
+  --amber: #f2b632;
+  --amber-soft: #f7c95a;
+  --muted: #4f6156;
+  --line: #d3ded0;
+  --line-dark: rgba(210, 235, 214, 0.16);
+  --danger: #a8442d;
+
+  /* Map the older theme variables onto the new palette so every tab matches */
+  --sb-ivory: var(--paper-2);
+  --sb-ivory-light: var(--paper);
+  --sb-sage: var(--moss);
+  --sb-sage-dark: var(--moss-dark);
+  --sb-sage-soft: #e0ecdd;
+  --sb-ink: var(--ink);
+  --sb-muted: var(--muted);
+  --sb-border: var(--line);
+  --sb-white: #fafcf8;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-stretch: 85%;
+  letter-spacing: -0.01em;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* Form fields: dark text on light fields everywhere.
+   Overrides older dark-theme rules in App.css (e.g. .profile-form .form-group textarea). */
+.dashboard-layout .profile-form .form-group input,
+.dashboard-layout .profile-form .form-group select,
+.dashboard-layout .profile-form .form-group textarea,
+.dashboard-layout .profile-form input,
+.dashboard-layout .profile-form select,
+.dashboard-layout .profile-form textarea {
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid #b9c9b6;
+  -webkit-text-fill-color: var(--ink);
+}
+.dashboard-layout .profile-form .form-group input::placeholder,
+.dashboard-layout .profile-form .form-group textarea::placeholder {
+  color: #6f8274;
+  -webkit-text-fill-color: #6f8274;
+}
+.dashboard-layout .profile-form input:focus,
+.dashboard-layout .profile-form select:focus,
+.dashboard-layout .profile-form textarea:focus {
+  border-color: var(--moss);
+  box-shadow: 0 0 0 3px rgba(46, 107, 74, 0.22);
+}
+/* Browser autofill tint stays readable */
+.dashboard-layout .profile-form input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 40px #fff inset;
+}
+
+/* Shown briefly while a saved login is being restored after a refresh */
+.session-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.session-loading-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px 2px rgba(242, 182, 50, 0.6);
+  animation: session-pulse 1s ease-in-out infinite;
+}
+@keyframes session-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

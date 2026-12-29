@@ -8,6 +8,21 @@ The platform provides an environment where students can showcase their technical
 
 ---
 
+## Screenshots
+
+Screenshots use sample data.
+
+| | |
+|---|---|
+| ![Landing page](docs/landing(1).png) | ![Log in](docs/login.png) |
+| **Landing page** with an interactive skill-matching demo | **Log in** and sign up |
+| ![Home dashboard](docs/home.png) | ![Projects](docs/projects.png) |
+| **Home** with profile dial and best-fit projects | **Projects** with AI skill match on every card |
+| ![Teammates](docs/teammates.png) | ![Profile](docs/profile.png) |
+| **Teammates** search and filters | **Profile** with completion tracker |
+
+---
+
 ## Features
 
 ### 1. Authentication
@@ -69,6 +84,13 @@ The platform provides an environment where students can showcase their technical
 - View task discussions.
 - Display comment authors and timestamps.
 
+### 10. AI Skill Matching
+- Every skill is turned into an embedding by a small sentence-embedding model (`BAAI/bge-small-en-v1.5` through `fastembed`) that runs locally on CPU. No API key and no per-request cost.
+- Similar skills land close together, so a project that needs "Node.js" still matches a student who lists "Express", and aliases like "ReactJS" or "ML" are understood.
+- Each project shows a skill match score (0-100) with what you have, what is close and what is missing.
+- Project owners can ask for suggested teammates, ranked by how well their skills cover the project.
+- If the model cannot be downloaded, the backend falls back to a lightweight character-based matcher so the app keeps working (set `SKILLBRIDGE_EMBEDDER=hashing` to force it).
+
 ---
 
 ## Technology Stack
@@ -76,11 +98,12 @@ The platform provides an environment where students can showcase their technical
 | Category | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite |
-| Styling | HTML, CSS |
+| Styling | Hand-written CSS (cream and green skeuomorphic design system) |
 | Backend | Python, FastAPI |
 | Database | PostgreSQL |
 | ORM | SQLAlchemy |
 | Database Driver | Psycopg |
+| AI / ML | fastembed sentence embeddings (`bge-small-en-v1.5`), cosine similarity |
 | Authentication | JWT |
 | Password Security | Argon2 |
 | API Documentation | Swagger / OpenAPI |
@@ -96,7 +119,9 @@ SkillBridge/
 ├── frontend/
 │   ├── src/
 │   │   ├── App.tsx
-│   │   ├── App.css
+│   │   ├── landing/       landing page and login/signup
+│   │   ├── dashboard/     Home view and profile dial
+│   │   ├── design/        colour tokens and per-tab styles
 │   │   └── main.tsx
 │   ├── package.json
 │   └── vite.config.ts
@@ -106,7 +131,7 @@ SkillBridge/
 │   ├── models.py
 │   ├── database.py
 │   ├── security.py
-│   ├── schemas.py
+│   ├── matching.py    AI skill matching
 │   └── requirements.txt
 │
 ├── .gitignore
@@ -194,6 +219,8 @@ CORS_ORIGINS=
 ```
 
 Create the PostgreSQL database named `skillbridge_db` before starting the backend.
+
+On a hosted database, set a single `DATABASE_URL` instead of the `DB_*` values. The first time the backend starts it downloads the skill-matching model (about 130 MB).
 
 Start the FastAPI server:
 
@@ -288,3 +315,9 @@ GitHub: [harshithanadigatla1017-wq](https://github.com/harshithanadigatla1017-wq
 SkillBridge aims to make student collaboration easier by bringing project discovery, teammate matching, communication, and task management together in one platform.
 
 **Built with React, TypeScript, FastAPI, Python, and PostgreSQL.**
+
+---
+
+## Deployment
+
+See [DEPLOY.md](DEPLOY.md) for a free setup with Neon (database), Render (API) and Vercel (frontend).

@@ -2,6 +2,28 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { API_URL } from './config'
 import { notify } from './notify'
 import './App.css'
+import './design/tokens.css'
+import './design/accents.css'
+import './design/projects.css'
+import './design/tabs.css'
+import {
+  Bell,
+  FolderKanban,
+  Handshake,
+  House,
+  ListChecks,
+  LogOut,
+  MessageSquare,
+  Calendar,
+  Lock,
+  Search,
+  User,
+  UserRound,
+  Users,
+} from 'lucide-react'
+import { Landing } from './landing/Landing'
+import { AuthPanel } from './landing/AuthPanel'
+import { HomeView } from './dashboard/HomeView'
 
 type AuthMode = 'login' | 'signup'
 type DashboardTab = 'Home' | 'Projects' | 'Teammates' | 'Connections' | 'Messages' | 'My Work' | 'Profile'
@@ -16,6 +38,19 @@ type Student = {
   year_of_study: string | null
   interests: string | null
   portfolio_url: string | null
+}
+
+export type SkillMatch = {
+  score: number
+  matched: string[]
+  related: string[]
+  missing: string[]
+  engine: string
+}
+
+type SuggestedTeammate = {
+  student: { id: number; full_name: string; college: string; skills: string | null; department: string | null }
+  match: SkillMatch
 }
 
 type Project = {
@@ -156,8 +191,21 @@ function App() {
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [currentStudent, setCurrentStudent] = useState<Student | null>(null)
+  // True while we check a saved token on page load, so the landing page does not flash.
+  const [isRestoringSession, setIsRestoringSession] = useState<boolean>(() => {
+    try {
+      return Boolean(sessionStorage.getItem('skillbridge_token'))
+    } catch {
+      return false
+    }
+  })
 
   const [projects, setProjects] = useState<Project[]>([])
+  const [matches, setMatches] = useState<Record<number, SkillMatch>>({})
+  const [suggestFor, setSuggestFor] = useState<number | null>(null)
+  const [suggestions, setSuggestions] = useState<SuggestedTeammate[]>([])
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false)
+  const [suggestError, setSuggestError] = useState('')
   const [projectSearch, setProjectSearch] = useState('')
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
@@ -688,6 +736,57 @@ const [assignedTasksError, setAssignedTasksError] = useState('')
     }
     fetchProjects()
   }, [currentStudent])
+
+  // AI skill match for every open project from other students.
+  useEffect(() => {
+    if (!currentStudent) return
+    let cancelled = false
+    const loadMatches = async () => {
+      try {
+        const token = sessionStorage.getItem('skillbridge_token')
+        const response = await fetch(`${API_URL}/projects/recommended`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!response.ok) return
+        const data: { project: Project; match: SkillMatch }[] = await response.json()
+        if (cancelled) return
+        const next: Record<number, SkillMatch> = {}
+        data.forEach((item) => {
+          next[item.project.id] = item.match
+        })
+        setMatches(next)
+      } catch {
+        // Matching is a bonus; the project list still works without it.
+      }
+    }
+    loadMatches()
+    return () => {
+      cancelled = true
+    }
+  }, [currentStudent, currentStudent?.skills, projects.length])
+
+  const toggleSuggestions = async (projectId: number) => {
+    if (suggestFor === projectId) {
+      setSuggestFor(null)
+      return
+    }
+    setSuggestFor(projectId)
+    setSuggestions([])
+    setSuggestError('')
+    setIsLoadingSuggestions(true)
+    try {
+      const token = sessionStorage.getItem('skillbridge_token')
+      const response = await fetch(`${API_URL}/projects/${projectId}/suggested-teammates`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error('Could not load suggestions')
+      setSuggestions(await response.json())
+    } catch (error) {
+      setSuggestError(error instanceof Error ? error.message : 'Could not load suggestions')
+    } finally {
+      setIsLoadingSuggestions(false)
+    }
+  }
 
   useEffect(() => {
     if (!currentStudent) return
@@ -1487,6 +1586,35 @@ const handleUpdateTaskAssignment = async (
     }
   }, [currentStudent, activeChatStudent?.id])
   
+  // Restore the session after a page refresh using the saved token.
+  useEffect(() => {
+    const token = sessionStorage.getItem('skillbridge_token')
+    if (!token) return
+    let cancelled = false
+    const restoreSession = async () => {
+      try {
+        const response = await fetch(`${API_URL}/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!response.ok) {
+          // Token is expired or invalid: clear it and show the landing page.
+          sessionStorage.removeItem('skillbridge_token')
+          return
+        }
+        const student: Student = await response.json()
+        if (!cancelled) setCurrentStudent(student)
+      } catch {
+        // Backend unreachable: keep the token so a later refresh can retry.
+      } finally {
+        if (!cancelled) setIsRestoringSession(false)
+      }
+    }
+    restoreSession()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   function openAuth(mode: AuthMode) {
     setAuthMode(mode)
     setMessage('')
@@ -1503,6 +1631,7 @@ const handleUpdateTaskAssignment = async (
         email: formData.get('email'),
         password: formData.get('password'),
       }
+      setIsSubmitting(true)
       try {
         const response = await fetch(`${API_URL}/login`, {
           method: 'POST',
@@ -1518,6 +1647,8 @@ const handleUpdateTaskAssignment = async (
         form.reset()
       } catch (error) {
         setMessage(error instanceof Error ? error.message : 'Something went wrong.')
+      } finally {
+        setIsSubmitting(false)
       }
       return
     }
@@ -1547,6 +1678,21 @@ const handleUpdateTaskAssignment = async (
     }
   }
 
+  const filteredProjects = projects.filter((project) =>
+    `${project.title} ${project.required_skills}`
+      .toLowerCase()
+      .includes(projectSearch.toLowerCase()),
+  )
+
+  if (isRestoringSession) {
+    return (
+      <div className="session-loading" role="status" aria-live="polite">
+        <span className="session-loading-dot" aria-hidden="true" />
+        Loading your workspace
+      </div>
+    )
+  }
+
   if (currentStudent) {
     const menuItems: DashboardTab[] = ['Home', 'Projects', 'Teammates', 'Connections', 'Messages', 'My Work', 'Profile']
 
@@ -1554,7 +1700,6 @@ const handleUpdateTaskAssignment = async (
       <div className="dashboard-layout">
         <aside className="dashboard-sidebar">
           <div className="sidebar-logo">Skill<span>Bridge</span></div>
-          <p className="sidebar-label">WORKSPACE</p>
           <nav className="sidebar-menu">
             {menuItems.map((item) => (
               <button
@@ -1564,13 +1709,13 @@ const handleUpdateTaskAssignment = async (
               >
                 <span>
                   {{
-                    Home: '⌂',
-                    Projects: '▣',
-                    Teammates: '♧',
-                    Connections: '🤝',
-                    Messages: '💬',
-                    'My Work': '▤',
-                    Profile: '◎',
+                    Home: <House size={20} aria-hidden="true" />,
+                    Projects: <FolderKanban size={20} aria-hidden="true" />,
+                    Teammates: <Users size={20} aria-hidden="true" />,
+                    Connections: <Handshake size={20} aria-hidden="true" />,
+                    Messages: <MessageSquare size={20} aria-hidden="true" />,
+                    'My Work': <ListChecks size={20} aria-hidden="true" />,
+                    Profile: <UserRound size={20} aria-hidden="true" />,
                   }[item]}
                 </span>
                 {item}
@@ -1604,14 +1749,14 @@ const handleUpdateTaskAssignment = async (
                 setActiveTab('Home')
               }}
             >
-              ↪ Log out
+              <LogOut size={16} aria-hidden="true" /> Log out
             </button>
           </div>
         </aside>
 
         <main className="dashboard-main">
           <header className="dashboard-topbar">
-            <div><p>SKILLBRIDGE WORKSPACE</p><h2>{activeTab}</h2></div>
+            <div><h2>{activeTab}</h2></div>
 
             <div className="topbar-actions">
               <div className="notification-wrapper">
@@ -1621,7 +1766,7 @@ const handleUpdateTaskAssignment = async (
                   aria-label={`Notifications, ${unreadCount} unread`}
                   onClick={() => setNotificationsOpen((open) => !open)}
                 >
-                  🔔
+                  <Bell size={20} aria-hidden="true" />
                   {unreadCount > 0 && (
                     <span className="notification-count">
                       {unreadCount > 99 ? '99+' : unreadCount}
@@ -1684,64 +1829,48 @@ const handleUpdateTaskAssignment = async (
           </header>
 
           {activeTab === 'Home' && (
-            <section>
-              <div className="dashboard-welcome">
-                <p>YOUR JOURNEY STARTS HERE</p>
-                <h1>Welcome back, {currentStudent.full_name}! 👋</h1>
-                <p>Discover projects, meet talented students and turn your ideas into reality.</p>
-              </div>
-              <div className="dashboard-stats">
-                <div className="stat-card"><span>📁</span><h2>{myProjects.length}</h2><p>My Projects</p></div>
-                <div className="stat-card"><span>👥</span><h2>{teammates.length}</h2><p>Students</p></div>
-                <div className="stat-card"><span>🚀</span><h2>{myProjects.length}</h2><p>Projects Created</p></div>
-              </div>
-              <div className="dashboard-section">
-                <h2>Get started with SkillBridge</h2>
-                <div className="dashboard-grid">
-                  <div className="dashboard-card">
-                    <div className="feature-icon">💡</div><h3>Explore Projects</h3>
-                    <p>Discover exciting projects and find opportunities.</p>
-                    <button onClick={() => setActiveTab('Projects')}>Explore now →</button>
-                  </div>
-                  <div className="dashboard-card">
-                    <div className="feature-icon">👥</div><h3>Find Teammates</h3>
-                    <p>Connect with students who share your interests.</p>
-                    <button onClick={() => setActiveTab('Teammates')}>Find teammates →</button>
-                  </div>
-                </div>
-              </div>
-              <div className="my-applications-section">
-                <div className="projects-heading">
-                  <div><p className="section-eyebrow">TRACK YOUR PROGRESS</p><h2>My Applications 📩</h2></div>
-                </div>
-                {isLoadingMyApplications && <p>Loading applications...</p>}
-                {!isLoadingMyApplications && myApplications.length === 0 && (
-                  <p>You haven't applied to any projects yet.</p>
-                )}
-                <div className="applications-grid">
-                  {myApplications.map((application) => (
-                    <div className="application-card" key={application.id}>
-                      <h3>
-                        {projects.find((project) => project.id === application.project_id)?.title
-                          || `Project #${application.project_id}`}
-                      </h3>
-                      <p><strong>Message:</strong> {application.message || 'No message'}</p>
-                      <p>
-                        <strong>Status:</strong>{' '}
-                        <span className={`status-badge ${application.status.toLowerCase()}`}>
-                          {application.status}
-                        </span>
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
+            <HomeView
+              student={currentStudent}
+              projects={projects}
+              matches={matches}
+              myProjectsCount={myProjects.length}
+              myApplications={myApplications}
+              isLoadingApplications={isLoadingMyApplications}
+              teammatesCount={teammates.length}
+              notifications={notifications}
+              onNavigate={setActiveTab}
+              onPostProject={() => {
+                setCreateProjectMessage('')
+                setShowCreateProject(true)
+                setActiveTab('Projects')
+              }}
+              onOpenNotification={(id) => {
+                const notification = notifications.find((item) => item.id === id)
+                if (notification) handleOpenNotification(notification)
+              }}
+            />
           )}
 
           {activeTab === 'Projects' && (
             <section className="projects-page">
               {createProjectMessage && <p className="project-success-message">{createProjectMessage}</p>}
+              <div className="projects-heading">
+                <div>
+                  <h1>Discover projects</h1>
+                  <p>Explore ideas, learn new skills and build something amazing.</p>
+                </div>
+                <div className="project-search">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    type="text"
+                    placeholder="Search projects by title or skills..."
+                    value={projectSearch}
+                    onChange={(event) => setProjectSearch(event.target.value)}
+                  />
+                </div>
+                <div className="project-count"><strong>{projects.length}</strong><span>Open and closed projects</span></div>
+              </div>
+
               {!showCreateProject ? (
                 <button
                   className="create-project-button"
@@ -1750,12 +1879,12 @@ const handleUpdateTaskAssignment = async (
                     setShowCreateProject(true)
                   }}
                 >
-                  + Create New Project
+                  Post a project
                 </button>
               ) : (
                 <form className="create-project-form" onSubmit={handleCreateProject}>
                   <div className="create-form-heading">
-                    <h2>Create a New Project 🚀</h2>
+                    <h2>Create a new project</h2>
                     <button
                       type="button"
                       className="close-form-button"
@@ -1769,56 +1898,41 @@ const handleUpdateTaskAssignment = async (
                   <label>Required Skills</label>
                   <input name="required_skills" type="text" placeholder="e.g. Python, React, Machine Learning" minLength={2} maxLength={300} required />
                   <button type="submit" className="submit-project-button" disabled={isCreatingProject}>
-                    {isCreatingProject ? 'Publishing...' : 'Publish Project →'}
+                    {isCreatingProject ? 'Publishing' : 'Publish project'}
                   </button>
                 </form>
               )}
 
-              <div className="projects-heading">
-                <div>
-                  <p className="section-eyebrow">COLLABORATE & CREATE</p>
-                  <h1>Discover Projects 🚀</h1>
-                  <p>Explore ideas, learn new skills and build something amazing.</p>
-                </div>
-                <div className="project-search">
-                  <span>🔍</span>
-                  <input
-                    type="text"
-                    placeholder="Search projects by title or skills..."
-                    value={projectSearch}
-                    onChange={(event) => setProjectSearch(event.target.value)}
-                  />
-                </div>
-                <div className="project-count"><strong>{projects.length}</strong><span>Available Projects</span></div>
-              </div>
-
-              {isLoadingProjects && <p>Loading projects...</p>}
+              {isLoadingProjects && <p className="projects-status" role="status">Loading projects</p>}
               {projectError && <p className="project-error">{projectError}</p>}
               {!isLoadingProjects && !projectError && projects.length === 0 && (
                 <div className="dashboard-placeholder">
                   <div className="feature-icon">💡</div><h2>No projects yet</h2>
-                  <p>Be the first to share an exciting project with the community!</p>
+                  <p>Post the first project and other students can apply to join.</p>
+                </div>
+              )}
+
+              {!isLoadingProjects && !projectError && projects.length > 0 && filteredProjects.length === 0 && (
+                <div className="projects-empty">
+                  <h2>No projects match “{projectSearch}”</h2>
+                  <p>Try a different skill or title, or clear the search.</p>
+                  <button type="button" className="create-project-btn" onClick={() => setProjectSearch('')}>
+                    Clear search
+                  </button>
                 </div>
               )}
 
               <div className="projects-grid">
-                {projects
-                  .filter((project) =>
-                    `${project.title} ${project.required_skills}`.toLowerCase().includes(projectSearch.toLowerCase())
-                  )
-                  .map((project) => (
+                {filteredProjects.map((project) => (
                     <article className="project-card" key={project.id}>
                       <div className="project-card-top">
                       <span className={`project-status ${project.status.toLowerCase()}`}>
-  {project.status === "Open" ? "🟢 Open" : "🔴 Closed"}
-</span>
+                        {project.status}
+                      </span>
                         <span className="project-id">PROJECT #{project.id}</span>
                       </div>
                       <h2>{project.title}</h2>
                       <p className="project-description">{project.description}</p>
-                      <button className="create-project-btn" onClick={() => setSelectedProject(project)}>
-                        View Details →
-                      </button>
                       <div className="project-skills">
                         <strong>Required Skills</strong>
                         <div className="skill-tags">
@@ -1827,9 +1941,61 @@ const handleUpdateTaskAssignment = async (
                           ))}
                         </div>
                       </div>
+                      {matches[project.id] && project.owner_id !== currentStudent.id && (
+                        <div className="match-meter" title="How well your skills cover this project">
+                          <div className="match-meter-head">
+                            <span>Skill match</span>
+                            <strong>{matches[project.id].score}%</strong>
+                          </div>
+                          <div className="match-meter-track">
+                            <div className="match-meter-fill" style={{ width: `${matches[project.id].score}%` }} />
+                          </div>
+                          <p className="match-meter-note">
+                            {matches[project.id].matched.length > 0 && <>You have {matches[project.id].matched.join(', ')}. </>}
+                            {matches[project.id].related.length > 0 && <>Close: {matches[project.id].related.join('; ')}. </>}
+                            {matches[project.id].missing.length > 0 && <>Missing {matches[project.id].missing.join(', ')}.</>}
+                          </p>
+                        </div>
+                      )}
+                      <button className="create-project-btn" onClick={() => setSelectedProject(project)}>
+                        View details
+                      </button>
+                      {project.owner_id === currentStudent.id && (
+                        <>
+                          <button className="create-project-btn" onClick={() => toggleSuggestions(project.id)}>
+                            {suggestFor === project.id ? 'Hide suggested teammates' : 'Suggest teammates'}
+                          </button>
+                          {suggestFor === project.id && (
+                            <div className="suggest-panel">
+                              {isLoadingSuggestions && <p className="projects-status" role="status">Finding the best fits</p>}
+                              {suggestError && <p className="project-error">{suggestError}</p>}
+                              {!isLoadingSuggestions && !suggestError && suggestions.length === 0 && (
+                                <p className="projects-status">No other students have joined yet.</p>
+                              )}
+                              <ul>
+                                {suggestions.map((item) => (
+                                  <li key={item.student.id}>
+                                    <div>
+                                      <strong>{item.student.full_name}</strong>
+                                      <span>{item.student.college}</span>
+                                      <span className="suggest-skills">
+                                        {item.match.matched.length > 0 ? `Covers ${item.match.matched.join(', ')}` : 'No skills in common yet'}
+                                      </span>
+                                    </div>
+                                    <b>{item.match.score}%</b>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </>
+                      )}
                       <div className="project-card-footer">
-                        <span>👤 {project.owner_name}</span>
-                        <span>📅 {new Date(project.created_at).toLocaleDateString()}</span>
+                        <span><User size={15} aria-hidden="true" /> {project.owner_name}</span>
+                        <span>
+                          <Calendar size={15} aria-hidden="true" />{' '}
+                          {new Date(project.created_at).toLocaleDateString()}
+                        </span>
                       </div>
 
 {(project.owner_id === currentStudent.id ||
@@ -1856,8 +2022,8 @@ const handleUpdateTaskAssignment = async (
       }}
     >
       {selectedTaskProject === project.id
-        ? 'Close Task Workspace'
-        : '📋 Manage Tasks'}
+        ? 'Close task workspace'
+        : 'Manage tasks'}
     </button>
 
     {selectedTaskProject === project.id && (
@@ -2189,7 +2355,7 @@ const handleUpdateTaskAssignment = async (
   if (project.status === "Closed") {
     return (
       <button className="closed-project-btn" disabled>
-        🔒 Applications Closed
+        <Lock size={15} aria-hidden="true" /> Applications closed
       </button>
     )
   }
@@ -2199,7 +2365,7 @@ const handleUpdateTaskAssignment = async (
       className="create-project-btn"
       onClick={() => handleApplyToProject(project.id)}
     >
-      Apply to Join →
+      Apply to join
     </button>
   )
 })()}
@@ -2236,10 +2402,9 @@ const handleUpdateTaskAssignment = async (
             <section className="projects-page">
               <div className="projects-heading">
                 <div>
-                  <p className="section-eyebrow">YOUR NEXT COLLABORATOR</p>
-                  <h1>Find Teammates 👥</h1>
+                  <h1>Find teammates</h1>
                   <div className="project-search">
-                    <span>🔍</span>
+                    <Search size={18} />
                     <input
                       type="text"
                       placeholder="Search by name, college, skills..."
@@ -2433,8 +2598,7 @@ const handleUpdateTaskAssignment = async (
             <section className="projects-page">
               <div className="projects-heading">
                 <div>
-                  <p className="section-eyebrow">BUILD YOUR NETWORK</p>
-                  <h1>My Connections 🤝</h1>
+                  <h1>My connections</h1>
                   <p>Manage requests and see the students you have connected with.</p>
                 </div>
                 <div className="project-count">
@@ -2524,8 +2688,7 @@ const handleUpdateTaskAssignment = async (
             <section className="messages-page">
               <div className="projects-heading">
                 <div>
-                  <p className="section-eyebrow">STAY CONNECTED</p>
-                  <h1>Messages 💬</h1>
+                  <h1>Messages</h1>
                   <p>Chat privately with students you are connected with.</p>
                 </div>
                 <div className="project-count">
@@ -2651,11 +2814,10 @@ const handleUpdateTaskAssignment = async (
             <section className="projects-page">
               <div className="projects-heading">
                 <div>
-                  <p className="section-eyebrow">YOUR CREATIVE SPACE</p>
-                  <h1>My Work 📁</h1>
+                  <h1>My work</h1>
                   <p>Manage and showcase the projects you've created.</p>
                   <div className="my-assigned-tasks">
-  <h2>📋 My Assigned Tasks</h2>
+  <h2>My assigned tasks</h2>
   <p>Tasks assigned to you across different projects.</p>
 
   {isLoadingAssignedTasks ? (
@@ -2752,8 +2914,7 @@ const handleUpdateTaskAssignment = async (
             <section className="projects-page">
               <div className="projects-heading">
                 <div>
-                  <p className="section-eyebrow">YOUR PERSONAL SPACE</p>
-                  <h1>My Profile 👤</h1>
+                  <h1>My profile</h1>
                   <p>Showcase your skills and let others discover you.</p>
                 </div>
               </div>
@@ -2779,7 +2940,7 @@ const handleUpdateTaskAssignment = async (
               {/* Profile Preview */}
 <div className="profile-preview">
   <div className="profile-preview-heading">
-    <h2>Profile Preview 👤</h2>
+    <h2>Profile preview</h2>
     <span>How others see you</span>
   </div>
 
@@ -2894,100 +3055,19 @@ const handleUpdateTaskAssignment = async (
   }
 
   return (
-    <div className="app">
-      <nav className="navbar">
-        <div className="logo">Skill<span>Bridge</span></div>
-        <div className="nav-links">
-          <a href="#features">Features</a><a href="#about">About</a><a href="#features">Projects</a>
-        </div>
-        <div className="nav-buttons">
-          <button className="login-btn" onClick={() => openAuth('login')}>Log in</button>
-          <button className="signup-btn" onClick={() => openAuth('signup')}>Get Started</button>
-        </div>
-      </nav>
-
-      <section className="hero-section">
-        <div className="hero-content">
-          <p className="tagline">CONNECT · COLLABORATE · CREATE</p>
-          <h1>Find your people.<br /><span>Build something amazing.</span></h1>
-          <p className="hero-description">
-            Connect with talented students, discover exciting projects, and build your future together. Your next great collaboration starts here.
-          </p>
-          <div className="hero-buttons">
-            <button className="primary-btn" onClick={() => openAuth('signup')}>Explore Projects →</button>
-            <button className="secondary-btn" onClick={() => openAuth('signup')}>Create Your Profile</button>
-          </div>
-          <p className="small-text">Made for students who love building things.</p>
-        </div>
-        <div className="hero-card">
-          <div className="card-icon">🚀</div>
-          <h3>Great things happen together.</h3>
-          <p>Find teammates who share your interests and complement your skills.</p>
-          <div className="skill-tags"><span>React</span><span>Python</span><span>AI / ML</span><span>UI / UX</span></div>
-        </div>
-      </section>
-
-      <section className="features-section" id="features">
-        <div className="section-heading"><p className="tagline">WHAT YOU CAN DO</p><h2>Everything you need to build together.</h2></div>
-        <div className="features-grid">
-          <div className="feature-card"><div className="feature-icon">👥</div><h3>Find Teammates</h3><p>Discover students with the skills and interests your projects need.</p></div>
-          <div className="feature-card"><div className="feature-icon">💡</div><h3>Discover Projects</h3><p>Explore project ideas, find opportunities, and join teams that inspire you.</p></div>
-          <div className="feature-card"><div className="feature-icon">🏆</div><h3>Showcase Your Work</h3><p>Build your portfolio and highlight the contributions you make to every project.</p></div>
-        </div>
-      </section>
-
-      <footer className="footer" id="about">
-        <h2>SkillBridge</h2><p>Better together. Built by students, for students.</p>
-      </footer>
-
+    <>
+      <Landing onLogin={() => openAuth('login')} onSignup={() => openAuth('signup')} />
       {authMode && (
-        <div className="auth-overlay">
-          <div className="auth-card">
-            <button className="close-btn" type="button" onClick={() => setAuthMode(null)} aria-label="Close form">×</button>
-            <h2>{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</h2>
-            <p className="auth-subtitle">
-              {authMode === 'signup' ? 'Join SkillBridge and find your team.' : 'Log in to continue your journey.'}
-            </p>
-            <form onSubmit={handleSubmit}>
-              {authMode === 'signup' && (
-                <>
-                  <label htmlFor="fullName">Full name</label>
-                  <input id="fullName" name="full_name" type="text" placeholder="Enter your full name" minLength={2} maxLength={100} required />
-                  <label htmlFor="college">College</label>
-                  <input id="college" name="college" type="text" placeholder="Enter your college name" minLength={2} maxLength={150} required />
-                </>
-              )}
-              <label htmlFor="email">Email address</label>
-              <input id="email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="Enter your password"
-                autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
-                minLength={8}
-                maxLength={128}
-                required
-              />
-              <button className="auth-submit" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Please wait...' : authMode === 'signup' ? 'Create Account' : 'Log In'}
-              </button>
-            </form>
-            {message && <p className="form-message" role="status">{message}</p>}
-            <p className="switch-auth">
-              {authMode === 'signup' ? 'Already have an account?' : "Don't have an account?"}
-              <button
-                type="button"
-                onClick={() => openAuth(authMode === 'signup' ? 'login' : 'signup')}
-              >
-                {authMode === 'signup' ? 'Log in' : 'Sign up'}
-              </button>
-            </p>
-          </div>
-        </div>
+        <AuthPanel
+          mode={authMode}
+          message={message}
+          isSubmitting={isSubmitting}
+          onSubmit={handleSubmit}
+          onClose={() => setAuthMode(null)}
+          onSwitch={openAuth}
+        />
       )}
-    </div>
+    </>
   )
 }
 

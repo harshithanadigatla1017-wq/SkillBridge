@@ -1,0 +1,104 @@
+/* Recolours leftover purple accents from the old theme to the green palette.
+   Generated from App.css; loaded after it so equal-specificity rules win. */
+
+.dashboard-layout {
+  color: #0c1f16;
+}
+.dashboard-section > h2 {
+  color: #0c1f16;
+}
+.dashboard-card h3 {
+  color: #0c1f16;
+}
+.dashboard-placeholder h1 {
+  color: #0c1f16;
+}
+.teammate-card:hover {
+  border-color: #2e6b4a;
+}
+.teammate-avatar {
+  background: linear-gradient(135deg, #3f8460, #23523a);
+}
+.profile-form input:focus, .profile-form textarea:focus, .profile-form select:focus {
+  border-color: #2e6b4a;
+}
+.teammate-portfolio {
+  color: #789575;
+}
+.teammate-portfolio:hover {
+  color: #a5c2a0;
+}
+.project-search:focus-within {
+  border-color: #2e6b4a;
+  box-shadow: 0 0 0 3px rgba(46, 107, 74, 0.1);
+}
+.mark-all-read-btn {
+  color: #2e6b4a;
+}
+.notification-item.unread {
+  background: #e8f0e4;
+}
+.notification-item-dot {
+  color: #2e6b4a;
+}
+.profile-completion-heading span {
+  color: #2e6b4a;
+}
+.profile-progress-fill {
+  background: #2e6b4a;
+}
+.profile-tags span {
+  background: #e8f0e4;
+  color: #23523a;
+}
+.profile-portfolio-link {
+  color: #2e6b4a;
+}
+.teammate-filters select:focus, .teammate-filters input:focus {
+  border-color: #2e6b4a;
+  box-shadow: 0 0 0 3px rgba(46, 107, 74, 0.1);
+}
+.view-teammate-btn {
+  background: #2e6b4a;
+}
+.view-teammate-btn:hover {
+  background: #23523a;
+}
+.chat-contact:hover, .chat-contact.active {
+  background: #e8f0e4;
+}
+.chat-contact-avatar {
+  background: #dbe9d8;
+  color: #23523a;
+}
+.chat-active-dot {
+  background: #2e6b4a;
+}
+.chat-placeholder-icon {
+  background: #e8f0e4;
+}
+.chat-message-bubble.mine {
+  background: #2e6b4a;
+}
+.chat-compose input:focus {
+  border-color: #2e6b4a;
+  box-shadow: 0 0 0 3px rgba(46, 107, 74, 0.1);
+}
+.chat-compose button {
+  background: #2e6b4a;
+}
+.chat-unread-badge {
+  background: #2e6b4a;
+}
+.create-task-form button {
+  background: #2e6b4a;
+}
+.task-assigned-member {
+  color: #2e6b4a;
+}
+.task-progress-fill {
+  background: #2e6b4a;
+}
+.task-progress-label {
+  color: #2e6b4a;
+}
